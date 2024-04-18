@@ -85,15 +85,14 @@ public class CalculatorFrame extends JFrame implements ActionListener, KeyListen
 
         addKeyListener(this);
 
-        setFocusable(true);
-
         setVisible(true);
+
+        requestFocus();
     }
     
     @Override
     public void actionPerformed(ActionEvent e) {
         command=e.getActionCommand();
-        // System.out.println(processText.getText());
         if (lastOperation.equals("=")) {
             processText.setText("");
         }
@@ -105,11 +104,9 @@ public class CalculatorFrame extends JFrame implements ActionListener, KeyListen
         } else if (command.equals("CE")) {
             serveForCE();
         } else if (command.equals("π")) {
-            if (!lastCommand.equals("π")) {
-                number=String.valueOf(Math.PI);
-                resultText.setText(number);
-                isFirstNumber=true;
-            }
+            number=String.valueOf(Math.PI);
+            resultText.setText(number);
+            isFirstNumber=true;
         } else if (CalculatorUtil.isNumber(command)||command.equals(".")) {
             serveForNumber(command);
         } else if (command.equals("=")) {
@@ -150,6 +147,7 @@ public class CalculatorFrame extends JFrame implements ActionListener, KeyListen
 
     @Override
     public void keyPressed(KeyEvent e) {
+        // System.out.println(e.getKeyChar());
         if (!e.isShiftDown()) {
             if (e.getKeyCode()!=8) {
                 if (e.getKeyChar()=='-') {
@@ -369,10 +367,21 @@ public class CalculatorFrame extends JFrame implements ActionListener, KeyListen
             }
 
             if (CalculatorUtil.getPriority(lastOperation)>=CalculatorUtil.getPriority(command)) {
-                number=CalculatorUtil.calDAO(expr);
+                int lastIndexOfLeftBracket=expr.lastIndexOf("(");
+                if (lastIndexOfLeftBracket!=-1) {
+                    number=CalculatorUtil.calDAO(new ArrayList<String>(){{
+                        for (int i=lastIndexOfLeftBracket+1;i<expr.size();++i) {
+                            add(expr.get(i));
+                        }
+                    }});
+                    expr.subList(lastIndexOfLeftBracket+1, expr.size()).clear();
+                    expr.add(number);
+                } else {
+                    number=CalculatorUtil.calDAO(expr);
+                    expr.clear();
+                    expr.add(number);
+                }
                 resultText.setText(number);
-                expr.clear();
-                expr.add(number);
             }
             expr.add(command);
         } else {
@@ -456,40 +465,47 @@ public class CalculatorFrame extends JFrame implements ActionListener, KeyListen
         if (isInException) {
             isInException=false;
         }
-        if (lastOperation.equals(")")) {
-            processText.setText(processText.getText()+"×");
-            expr.add("×");
-            expr.add(number);
-            lastOperation="×";
-        }
-        if (lastCommand.equals("√")) {
-            processText.setText(processText.getText().substring(0,processText.getText().indexOf("√")));
+        if (CalculatorUtil.isSingleOperation(lastCommand)) {
+            if (lastCommand.equals("√")) {
+                processText.setText(processText.getText().substring(0,processText.getText().indexOf("√")));
+            } else if (lastCommand.equals("sin")) {
+                processText.setText(processText.getText().substring(0,processText.getText().indexOf("sin")));
+            } else if (lastCommand.equals("cos")) {
+                processText.setText(processText.getText().substring(0,processText.getText().indexOf("cos")));
+            } else if (lastCommand.equals("tan")) {
+                processText.setText(processText.getText().substring(0,processText.getText().indexOf("tan")));
+            }
             if (processText.getText().length()>0) {
                 lastOperation=processText.getText().substring(processText.getText().length()-1);
             } else {
                 lastOperation="=";
             }
+        } else if (lastCommand.equals(")")) {
+            processText.setText(processText.getText().substring(0,processText.getText().lastIndexOf("(")));
         }
-        if (command.equals(("."))) {
-            if (resultText.getText().indexOf(".")<0) {
-                number+=".";
-            }
-        } else if (command.equals("0")) {
-            if (!number.equals("0")) {
-                if (isFirstNumber) {
-                    number=command;
-                } else {
-                    number+=command;
-                }
+        if (isFirstNumber) {
+            if (command.equals(".")) {
+                number="0.";
+            } else {
+                number=command;
             }
         } else {
-            if (isFirstNumber) {
-                number=command;
+            if (command.equals(".")) {
+                if (resultText.getText().indexOf(".")<0) {
+                    number+=".";
+                }
+            } else if (command.equals("0")) {
+                if (!number.equals("0")) {
+                    number+="0";
+                }
             } else {
-                number+=command;
+                if (!number.equals("0")) {
+                    number+=command;
+                } else {
+                    number=command;
+                }
             }
         }
-
         resultText.setText(number);
         isFirstNumber=false;
     }
