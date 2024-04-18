@@ -1,0 +1,149 @@
+import java.util.*;
+import java.math.*;
+
+public class CalculatorUtil {
+	public static String calDAO(List<String> expr) {
+		operationStack.clear();
+		numberStack.clear();
+		try {
+			calculate(expr);
+		} catch(DivisonByZeroException e) {
+			return new String(e.getMessage());
+		} catch(SqrtByUnderZeroException e) {
+			return new String(e.getMessage());
+		} catch(TanByRightAngleException e) {
+			return new String(e.getMessage());
+		}
+		return new BigDecimal(numberStack.peek()).stripTrailingZeros().toPlainString();
+	}
+
+    private static void calculate(List<String> list) throws DivisonByZeroException {
+		for (String item:list) {
+			if (isNumber(item)) {
+				numberStack.push(item);
+			} else if (item.equals("(")) {
+				operationStack.push(item);
+			} else if (item.equals(")")) {
+				while(!operationStack.peek().equals("(")) {
+					calc(operationStack.pop());
+				}
+				operationStack.pop();
+			} else {
+				while (operationStack.size()!=0
+				&&getPriority(operationStack.peek())>=getPriority(item)) {
+					calc(operationStack.pop());
+				}
+				operationStack.push(item);
+			}
+		}
+
+		while (operationStack.size()!=0) {
+			calc(operationStack.pop());
+		}
+	}
+
+	private static void calc(String opt) throws DivisonByZeroException {
+		Double res=0.;
+		//二元运算符
+		if (opt.equals("+")||opt.equals("－")||opt.equals("×")
+		||opt.equals("÷")||opt.equals("%")) {
+			Double num2=Double.parseDouble(numberStack.pop());
+			Double num1=Double.parseDouble(numberStack.pop());
+			if (opt.equals("+")) {
+				res=num1+num2;
+			} else if (opt.equals("－")) {
+				res=num1-num2;
+			} else if (opt.equals("×")) {
+				res=num1*num2;
+			} else if (opt.equals("÷")) {
+				if (num2==0) {
+					throw new DivisonByZeroException();
+				}
+				res=num1/num2;
+			} else if (opt.equals("%")) {
+				if (num2==0) {
+					throw new DivisonByZeroException();
+				}
+				res=num1%num2;
+			}
+		} else {
+			if (opt.equals("√")) {
+				Double num=Double.parseDouble(numberStack.pop());
+				if (num<0) {
+					throw new SqrtByUnderZeroException();
+				}
+				res=Math.sqrt(num);
+			} else if (opt.equals("sin")) {
+				Double num=Double.parseDouble(numberStack.pop());
+				res=Math.sin(Math.toRadians(num));
+			} else if (opt.equals("cos")) {
+				Double num=Double.parseDouble(numberStack.pop());
+				res=Math.cos(Math.toRadians(num));
+			} else if (opt.equals("tan")) {
+				Double num=Double.parseDouble(numberStack.pop());
+				if ((num/90)%2!=0) {
+					throw new TanByRightAngleException();
+				}
+				res=Math.tan(Math.toRadians(num));
+			}
+		}
+		numberStack.push(res.toString());
+	}
+
+    public static int getPriority(String operation) {
+		int priority=0;
+		if (operation.equals("+")||operation.equals("－")) {
+			priority=1;
+		} else if (operation.equals("×")||operation.equals("÷")) {
+			priority=2;
+		} else if (operation.equals("√")||operation.equals("sin")||operation.equals("cos")||operation.equals("tan")) {
+			priority=3;
+		}
+		return priority;
+	}
+
+	public static boolean isNumber(String str) {
+		try {
+            Double.parseDouble(str);
+            return true;
+        } catch(Exception e){
+            return false;
+        }
+	}
+
+	public static boolean isDoubleOperation(String operation) {
+		return operation.equals("+")
+		||operation.equals("－")
+		||operation.equals("×")
+		||operation.equals("÷")
+		||operation.equals("%");
+	}
+	
+	public static boolean isSingleOperation(String operation) {
+		return operation.equals("√")
+		||operation.equals("sin")
+		||operation.equals("cos")
+		||operation.equals("tan");
+	}
+
+	private static Stack<String> numberStack=new Stack<>();
+	private static Stack<String> operationStack=new Stack<>();
+}
+
+class DivisonByZeroException extends ArithmeticException {
+	public DivisonByZeroException() {
+		super("除数不能为零");
+	}
+}
+
+class SqrtByUnderZeroException extends ArithmeticException {
+	public SqrtByUnderZeroException() {
+		super("无效输入");
+	}
+}
+
+class TanByRightAngleException extends ArithmeticException {
+	public TanByRightAngleException() {
+		super("无效输入");
+	}
+}
