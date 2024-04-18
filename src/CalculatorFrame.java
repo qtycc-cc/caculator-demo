@@ -634,17 +634,16 @@ public class CalculatorFrame extends JFrame implements ActionListener, KeyListen
         return lowDoubleOperationInBracketIndex.size()>=allLowDoubleOperationIndex.size();
     }
     public static void main(String[] args) {
-        new CalculatorFrame();
-        // EventQueue.invokeLater(new Runnable() {
-        //     @Override
-        //     public void run() {
-        //         try {
-        //             new CalculatorFrame();
-        //         } catch(Exception e) {
-        //             e.printStackTrace();
-        //         }
-        //     }
-        // });
+        EventQueue.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    new CalculatorFrame();
+                } catch(Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        });
     }
 
     private JPanel leftPanel=new JPanel(new BorderLayout());
