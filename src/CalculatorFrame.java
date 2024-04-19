@@ -13,6 +13,34 @@ public class CalculatorFrame extends JFrame implements ActionListener, KeyListen
 
         leftPanel.setPreferredSize(new Dimension(850,800));
 
+        leftPanel.addMouseListener(new MouseListener() {
+
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                requestFocus();
+            }
+
+            @Override
+            public void mousePressed(MouseEvent e) {
+                requestFocus();
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                requestFocus();
+            }
+
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                requestFocus();
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                requestFocus();
+            }
+        });
+
         processText.setEditable(false);
         processText.setFont(new Font("黑体", Font.PLAIN, 25));
         processText.setHorizontalAlignment(JTextField.RIGHT);
@@ -20,12 +48,68 @@ public class CalculatorFrame extends JFrame implements ActionListener, KeyListen
         processText.setBackground(new Color(181, 181, 181));
         processText.setPreferredSize(new Dimension(850,50));
 
+        processText.addMouseListener(new MouseListener() {
+
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                requestFocus();
+            }
+
+            @Override
+            public void mousePressed(MouseEvent e) {
+                requestFocus();
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                requestFocus();
+            }
+
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                requestFocus();
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                requestFocus();
+            }
+        });
+
         resultText.setEditable(false);
         resultText.setFont(new Font("黑体", Font.BOLD, 55));
         resultText.setHorizontalAlignment(JTextField.RIGHT);
         resultText.setBorder(BorderFactory.createMatteBorder(0, 3, 5, 3, new Color(181, 181, 181)));
         resultText.setBackground(new Color(181, 181, 181));
         resultText.setPreferredSize(new Dimension(850,50));
+
+        resultText.addMouseListener(new MouseListener() {
+
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                requestFocus();
+            }
+
+            @Override
+            public void mousePressed(MouseEvent e) {
+                requestFocus();
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                requestFocus();
+            }
+
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                requestFocus();
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                requestFocus();
+            }
+        });
 
         for (int i=0;i<buttonExpr.length;++i) {
             button[i]=new JButton(buttonExpr[i]);
@@ -51,10 +135,65 @@ public class CalculatorFrame extends JFrame implements ActionListener, KeyListen
 
         for (int i=0;i<buttonExpr.length;++i) {
             button[i].addActionListener(this);
+            button[i].addMouseListener(new MouseListener() {
+
+                @Override
+                public void mouseClicked(MouseEvent e) {
+                    requestFocus();
+                }
+    
+                @Override
+                public void mousePressed(MouseEvent e) {
+                    requestFocus();
+                }
+    
+                @Override
+                public void mouseReleased(MouseEvent e) {
+                    requestFocus();
+                }
+    
+                @Override
+                public void mouseEntered(MouseEvent e) {
+                    requestFocus();
+                }
+    
+                @Override
+                public void mouseExited(MouseEvent e) {
+                    requestFocus();
+                }
+            });
         }
 
         buttonPanel.setPreferredSize(new Dimension(850,600));
         buttonPanel.setBorder(BorderFactory.createMatteBorder(5, 3, 5, 3, new Color(181, 181, 181)));
+
+        buttonPanel.addMouseListener(new MouseListener() {
+
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                requestFocus();
+            }
+
+            @Override
+            public void mousePressed(MouseEvent e) {
+                requestFocus();
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                requestFocus();
+            }
+
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                requestFocus();
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                requestFocus();
+            }
+        });
 
         leftPanel.add(processText,BorderLayout.NORTH);
         leftPanel.add(resultText,BorderLayout.CENTER);
@@ -63,16 +202,100 @@ public class CalculatorFrame extends JFrame implements ActionListener, KeyListen
         rightPanel.setPreferredSize(new Dimension(350,800));
         rightPanel.setBorder(null);
 
+        rightPanel.addMouseListener(new MouseListener() {
+
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                requestFocus();
+            }
+
+            @Override
+            public void mousePressed(MouseEvent e) {
+                requestFocus();
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                requestFocus();
+            }
+
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                requestFocus();
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                requestFocus();
+            }
+        });
+
         logRecord.setEditable(false);
         logRecord.setBackground(new Color(181, 181, 181));
         logRecord.setFont(new Font("黑体", Font.BOLD, 25));
         logRecord.setBorder(null);
+
+        logRecord.addMouseListener(new MouseListener() {
+
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                requestFocus();
+            }
+
+            @Override
+            public void mousePressed(MouseEvent e) {
+                requestFocus();
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                requestFocus();
+            }
+
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                requestFocus();
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                requestFocus();
+            }
+        });
 
         logDelButton.setBackground(new Color(181, 181, 181));
         logDelButton.setFont(new Font("黑体", Font.PLAIN, 25));
         logDelButton.setHorizontalAlignment(SwingConstants.RIGHT);
         logDelButton.setBorder(null);
         logDelButton.addActionListener(this);
+
+        logDelButton.addMouseListener(new MouseListener() {
+
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                requestFocus();
+            }
+
+            @Override
+            public void mousePressed(MouseEvent e) {
+                requestFocus();
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                requestFocus();
+            }
+
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                requestFocus();
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                requestFocus();
+            }
+        });
 
         rhtPanel.setViewportView(logRecord);
         rhtPanel.setBorder(null);
@@ -84,6 +307,34 @@ public class CalculatorFrame extends JFrame implements ActionListener, KeyListen
         add(rightPanel,BorderLayout.EAST);
 
         addKeyListener(this);
+
+        addMouseListener(new MouseListener() {
+
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                requestFocus();
+            }
+
+            @Override
+            public void mousePressed(MouseEvent e) {
+                requestFocus();
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                requestFocus();
+            }
+
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                requestFocus();
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                requestFocus();
+            }
+        });
 
         setVisible(true);
 
