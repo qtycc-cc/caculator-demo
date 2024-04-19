@@ -135,33 +135,7 @@ public class CalculatorFrame extends JFrame implements ActionListener, KeyListen
 
         for (int i=0;i<buttonExpr.length;++i) {
             button[i].addActionListener(this);
-            button[i].addMouseListener(new MouseListener() {
-
-                @Override
-                public void mouseClicked(MouseEvent e) {
-                    requestFocus();
-                }
-    
-                @Override
-                public void mousePressed(MouseEvent e) {
-                    requestFocus();
-                }
-    
-                @Override
-                public void mouseReleased(MouseEvent e) {
-                    requestFocus();
-                }
-    
-                @Override
-                public void mouseEntered(MouseEvent e) {
-                    requestFocus();
-                }
-    
-                @Override
-                public void mouseExited(MouseEvent e) {
-                    requestFocus();
-                }
-            });
+            button[i].addMouseListener(new ButtonMouseListener());
         }
 
         buttonPanel.setPreferredSize(new Dimension(850,600));
@@ -932,6 +906,47 @@ public class CalculatorFrame extends JFrame implements ActionListener, KeyListen
 
         return lowDoubleOperationInBracketIndex.size()>=allLowDoubleOperationIndex.size();
     }
+
+    private class ButtonMouseListener implements MouseListener {
+        @Override
+        public void mouseClicked(MouseEvent e) {
+            requestFocus();
+        }
+
+        @Override
+        public void mousePressed(MouseEvent e) {
+            requestFocus();
+        }
+
+        @Override
+        public void mouseReleased(MouseEvent e) {
+            requestFocus();
+        }
+
+        @Override
+        public void mouseEntered(MouseEvent e) {
+            for (JButton btn:button) {
+                if (btn.equals(e.getSource())) {
+                    lastColor=btn.getBackground();
+                    btn.setBackground(new Color(192,192,192));
+                }
+            }
+            requestFocus();
+        }
+
+        @Override
+        public void mouseExited(MouseEvent e) {
+            for (JButton btn:button) {
+                if (btn.equals(e.getSource())) {
+                    btn.setBackground(lastColor);
+                }
+            }
+            requestFocus();
+        }
+        
+        private Color lastColor;
+    }
+
     public static void main(String[] args) {
         EventQueue.invokeLater(new Runnable() {
             @Override
