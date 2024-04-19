@@ -1,18 +1,24 @@
-## Getting Started
+# Java 仿Windows计算器
 
-Welcome to the VS Code Java world. Here is a guideline to help you get started to write Java code in Visual Studio Code.
+## 软件特点
 
-## Folder Structure
+仿Windows计算器意味着您可以像使用Windows计算器一样使用本软件。
 
-The workspace contains two folders by default, where:
+- 支持科学运算，例如`√`，三角函数等。
+- 支持键盘输入。
+- 支持自动补全，包括但不限于右括号的自动补全，数字和左括号之间乘号的自动补全。
 
-- `src`: the folder to maintain sources
-- `lib`: the folder to maintain dependencies
+## 注意事项
 
-Meanwhile, the compiled output files will be generated in the `bin` folder by default.
+- 所有的单目运算符，例如`sin`，`+/-`等是**对整体表达式求值**。  
+  例如，您想计算`√9`，您必须先输入`9`再输入`√`。  
+  同样的，您想计算`√(1+3)`，您必须先输入`(1+3)`再输入`√`。
+- 三角函数是采用**角度制而非弧度制**，这意味着`sin(90)==1`而不是`sin(π/2)==1`。
+- 当您使用键盘输入时，请**将输入法置为英文**。目前，键盘输入只支持以下操作。
+  - `0~9`和`.`。
+  - `+`，`-`(**此为减法操作**)，`*`，`/`，`%`，`(`，`)`。
 
-> If you want to customize the folder structure, open `.vscode/settings.json` and update the related settings there.
+## 软件缺点
 
-## Dependency Management
-
-The `JAVA PROJECTS` view allows you to manage your dependencies. More details can be found [here](https://github.com/microsoft/vscode-java-dependency#manage-dependencies).
+- 使用`double`和`Math`库函数导致精度缺失。
+- 还藏有许多**bug**未被发现。
