@@ -13,6 +13,8 @@ public class CalculatorUtil {
 			return new String(e.getMessage());
 		} catch(TanByRightAngleException e) {
 			return new String(e.getMessage());
+		} catch(LogByUnderOrEqualZeroException e) {
+			return new String(e.getMessage());
 		}
 		return new BigDecimal(numberStack.peek()).stripTrailingZeros().toPlainString();
 	}
@@ -44,9 +46,8 @@ public class CalculatorUtil {
 
 	private static void calc(String opt) throws DivisonByZeroException {
 		Double res=0.;
-		//二元运算符
-		if (opt.equals("+")||opt.equals("－")||opt.equals("×")
-		||opt.equals("÷")||opt.equals("%")) {
+		
+		if (isDoubleOperation(opt)) {
 			Double num2=Double.parseDouble(numberStack.pop());
 			Double num1=Double.parseDouble(numberStack.pop());
 			if (opt.equals("+")) {
@@ -65,26 +66,35 @@ public class CalculatorUtil {
 					throw new DivisonByZeroException();
 				}
 				res=num1%num2;
+			} else if (opt.equals("^")) {
+				res=Math.pow(num1, num2);
 			}
 		} else {
+			Double num=Double.parseDouble(numberStack.pop());
 			if (opt.equals("√")) {
-				Double num=Double.parseDouble(numberStack.pop());
 				if (num<0) {
 					throw new SqrtByUnderZeroException();
 				}
 				res=Math.sqrt(num);
 			} else if (opt.equals("sin")) {
-				Double num=Double.parseDouble(numberStack.pop());
 				res=Math.sin(Math.toRadians(num));
 			} else if (opt.equals("cos")) {
-				Double num=Double.parseDouble(numberStack.pop());
 				res=Math.cos(Math.toRadians(num));
 			} else if (opt.equals("tan")) {
-				Double num=Double.parseDouble(numberStack.pop());
 				if ((num/90)%2!=0) {
 					throw new TanByRightAngleException();
 				}
 				res=Math.tan(Math.toRadians(num));
+			} else if (opt.equals("log")) {
+				if (num<=0.) {
+					throw new LogByUnderOrEqualZeroException();
+				}
+				res=Math.log10(num);
+			} else if (opt.equals("ln")) {
+				if (num<=0.) {
+					throw new LogByUnderOrEqualZeroException();
+				}
+				res=Math.log(num);
 			}
 		}
 		numberStack.push(res.toString());
@@ -96,8 +106,10 @@ public class CalculatorUtil {
 			priority=1;
 		} else if (operation.equals("×")||operation.equals("÷")) {
 			priority=2;
-		} else if (operation.equals("√")||operation.equals("sin")||operation.equals("cos")||operation.equals("tan")) {
+		} else if (operation.equals("^")) {
 			priority=3;
+		} else if (isSingleOperation(operation)) {
+			priority=4;
 		}
 		return priority;
 	}
@@ -116,14 +128,17 @@ public class CalculatorUtil {
 		||operation.equals("－")
 		||operation.equals("×")
 		||operation.equals("÷")
-		||operation.equals("%");
+		||operation.equals("%")
+		||operation.equals("^");
 	}
 	
 	public static boolean isSingleOperation(String operation) {
 		return operation.equals("√")
 		||operation.equals("sin")
 		||operation.equals("cos")
-		||operation.equals("tan");
+		||operation.equals("tan")
+		||operation.equals("log")
+		||operation.equals("ln");
 	}
 
 	private static Stack<String> numberStack=new Stack<>();
@@ -144,6 +159,12 @@ class SqrtByUnderZeroException extends ArithmeticException {
 
 class TanByRightAngleException extends ArithmeticException {
 	public TanByRightAngleException() {
+		super("无效输入");
+	}
+}
+
+class LogByUnderOrEqualZeroException extends ArithmeticException {
+	public LogByUnderOrEqualZeroException() {
 		super("无效输入");
 	}
 }

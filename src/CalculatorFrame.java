@@ -107,6 +107,10 @@ public class CalculatorFrame extends JFrame implements ActionListener, KeyListen
             number=String.valueOf(Math.PI);
             resultText.setText(number);
             isFirstNumber=true;
+        } else if (command.equals("e")) {
+            number=String.valueOf(Math.E);
+            resultText.setText(number);
+            isFirstNumber=true;
         } else if (CalculatorUtil.isNumber(command)||command.equals(".")) {
             serveForNumber(command);
         } else if (command.equals("=")) {
@@ -117,8 +121,7 @@ public class CalculatorFrame extends JFrame implements ActionListener, KeyListen
             if (!isInException) {
                 serveForBackSpace();
             }
-        } else if (command.equals("+")||command.equals("－")||command.equals("×")
-        ||command.equals("÷")||command.equals("%")) {
+        } else if (CalculatorUtil.isDoubleOperation(command)) {
             if (!isInException) {
                 serveForDoubleOperation(command);
             }
@@ -147,7 +150,12 @@ public class CalculatorFrame extends JFrame implements ActionListener, KeyListen
 
     @Override
     public void keyPressed(KeyEvent e) {
-        // System.out.println(e.getKeyChar());
+        if (lastOperation.equals("=")) {
+            processText.setText("");
+        }
+        if (number.equals("除数不能为零")||number.equals("无效输入")) {
+            handleException();
+        }
         if (!e.isShiftDown()) {
             if (e.getKeyCode()!=8) {
                 if (e.getKeyChar()=='-') {
@@ -173,15 +181,11 @@ public class CalculatorFrame extends JFrame implements ActionListener, KeyListen
                 command="(";
             } else if (e.getKeyCode()==48) {
                 command=")";
+            } else if (e.getKeyCode()==54) {
+                command="^";
             } else if (e.getKeyCode()==16) {
                 return;
             }
-        }
-        if (lastOperation.equals("=")) {
-            processText.setText("");
-        }
-        if (number.equals("除数不能为零")||number.equals("无效输入")) {
-            handleException();
         }
         if (CalculatorUtil.isNumber(command)||command.equals(".")) {
             serveForNumber(command);
@@ -193,8 +197,7 @@ public class CalculatorFrame extends JFrame implements ActionListener, KeyListen
             if (!isInException) {
                 serveForBackSpace();
             }
-        } else if (command.equals("+")||command.equals("－")||command.equals("×")
-        ||command.equals("÷")||command.equals("%")) {
+        } else if (CalculatorUtil.isDoubleOperation(command)) {
             if (!isInException) {
                 serveForDoubleOperation(command);
             }
@@ -236,6 +239,15 @@ public class CalculatorFrame extends JFrame implements ActionListener, KeyListen
                     } else if (lastCommand.equals("cos")) {
                         processText.setText(processText.getText().substring(0,processText.getText().indexOf("cos"))
                         +"-"+processText.getText().substring(processText.getText().indexOf("cos")));
+                    } else if (lastCommand.equals("tan")) {
+                        processText.setText(processText.getText().substring(0,processText.getText().indexOf("tan"))
+                        +"-"+processText.getText().substring(processText.getText().indexOf("tan")));
+                    } else if (lastCommand.equals("log")) {
+                        processText.setText(processText.getText().substring(0,processText.getText().indexOf("log"))
+                        +"-"+processText.getText().substring(processText.getText().indexOf("log")));
+                    } else if (lastCommand.equals("ln")) {
+                        processText.setText(processText.getText().substring(0,processText.getText().indexOf("ln"))
+                        +"-"+processText.getText().substring(processText.getText().indexOf("ln")));
                     }
                 } else if (lastCommand.equals("+/-")) {
                     if (lastOperation.equals(")")||CalculatorUtil.isSingleOperation(lastOperation)) {
@@ -274,6 +286,20 @@ public class CalculatorFrame extends JFrame implements ActionListener, KeyListen
                                 processText.setText(processText.getText().substring(0,processText.getText().indexOf("tan"))
                                 +"-"+processText.getText().substring(processText.getText().indexOf("tan")));
                             }
+                        } else if (lastOperation.equals("log")) {
+                            if (processText.getText().substring(0,1).equals("-")) {
+                                processText.setText(processText.getText().substring(1));
+                            } else {
+                                processText.setText(processText.getText().substring(0,processText.getText().indexOf("log"))
+                                +"-"+processText.getText().substring(processText.getText().indexOf("log")));
+                            }
+                        } else if (lastOperation.equals("ln")) {
+                            if (processText.getText().substring(0,1).equals("-")) {
+                                processText.setText(processText.getText().substring(1));
+                            } else {
+                                processText.setText(processText.getText().substring(0,processText.getText().indexOf("ln"))
+                                +"-"+processText.getText().substring(processText.getText().indexOf("ln")));
+                            }
                         }
                     }
                 }
@@ -295,9 +321,16 @@ public class CalculatorFrame extends JFrame implements ActionListener, KeyListen
                 } else if (lastCommand.equals("tan")) {
                     processText.setText(processText.getText().substring(0,processText.getText().indexOf("tan"))
                     +command+"("+processText.getText().substring(processText.getText().indexOf("tan"))+")");
+                } else if (lastCommand.equals("log")) {
+                    processText.setText(processText.getText().substring(0,processText.getText().indexOf("log"))
+                    +command+"("+processText.getText().substring(processText.getText().indexOf("log"))+")");
+                } else if (lastCommand.equals("ln")) {
+                    processText.setText(processText.getText().substring(0,processText.getText().indexOf("ln"))
+                    +command+"("+processText.getText().substring(processText.getText().indexOf("ln"))+")");
                 }
             } else if (CalculatorUtil.isDoubleOperation(lastCommand)||CalculatorUtil.isNumber(lastCommand)
-            ||lastCommand.equals(".")||lastCommand.equals("π")||lastOperation.equals("=")) {
+            ||lastCommand.equals(".")||lastCommand.equals("π")
+            ||lastCommand.equals("e")||lastOperation.equals("=")) {
                 processText.setText(processText.getText()+command+"("+number+")");
             } else if (lastCommand.equals("+/-")) {
                 if (lastOperation.equals(")")||CalculatorUtil.isSingleOperation(lastOperation)) {
@@ -317,21 +350,15 @@ public class CalculatorFrame extends JFrame implements ActionListener, KeyListen
                         } else if (lastOperation.equals("tan")) {
                             processText.setText(processText.getText().substring(0,processText.getText().indexOf("tan"))
                             +command+"("+processText.getText().substring(processText.getText().indexOf("tan"))+")");
+                        } else if (lastOperation.equals("log")) {
+                            processText.setText(processText.getText().substring(0,processText.getText().indexOf("log"))
+                            +command+"("+processText.getText().substring(processText.getText().indexOf("log"))+")");
+                        } else if (lastOperation.equals("ln")) {
+                            processText.setText(processText.getText().substring(0,processText.getText().indexOf("ln"))
+                            +command+"("+processText.getText().substring(processText.getText().indexOf("ln"))+")");
                         }
                     } else {
-                        if (lastOperation.equals(")")) {
-                            processText.setText(processText.getText().substring(0,processText.getText().indexOf("-"))
-                            +command+"("+processText.getText().substring(processText.getText().indexOf("-"))+")");
-                        } else if (lastOperation.equals("√")) {
-                            processText.setText(processText.getText().substring(0,processText.getText().indexOf("-"))
-                            +command+"("+processText.getText().substring(processText.getText().indexOf("-"))+")");
-                        } else if (lastOperation.equals("sin")) {
-                            processText.setText(processText.getText().substring(0,processText.getText().indexOf("-"))
-                            +command+"("+processText.getText().substring(processText.getText().indexOf("-"))+")");
-                        } else if (lastOperation.equals("cos")) {
-                            processText.setText(processText.getText().substring(0,processText.getText().indexOf("-"))
-                            +command+"("+processText.getText().substring(processText.getText().indexOf("-"))+")");
-                        } else if (lastOperation.equals("tan")) {
+                        if (lastOperation.equals(")")||CalculatorUtil.isSingleOperation(lastOperation)) {
                             processText.setText(processText.getText().substring(0,processText.getText().indexOf("-"))
                             +command+"("+processText.getText().substring(processText.getText().indexOf("-"))+")");
                         }
@@ -354,7 +381,7 @@ public class CalculatorFrame extends JFrame implements ActionListener, KeyListen
         if (!CalculatorUtil.isDoubleOperation(lastCommand)) {
             expr.add(number);
             if (CalculatorUtil.isNumber(lastCommand)||lastCommand.equals(".")||lastCommand.equals("π")
-            ||lastCommand.equals("(")||lastOperation.equals("=")) {
+            ||lastCommand.equals("e")||lastCommand.equals("(")||lastOperation.equals("=")) {
                 processText.setText(processText.getText()+number+command);
             } else if (CalculatorUtil.isSingleOperation(lastCommand)||lastCommand.equals(")")) {
                 processText.setText(processText.getText()+command);
@@ -387,7 +414,7 @@ public class CalculatorFrame extends JFrame implements ActionListener, KeyListen
         } else {
             expr.remove(expr.size()-1);
             
-            if (!check()&&(command.equals("×")||command.equals("÷")||command.equals("%"))) {
+            if (!check()&&(command.equals("×")||command.equals("÷")||command.equals("%")||command.equals("^"))) {
                 processText.setText("("+processText.getText().substring(0,processText.getText().length()-1)+")"+command);
                 expr.add(")");
                 expr.add(0,"(");
@@ -416,7 +443,7 @@ public class CalculatorFrame extends JFrame implements ActionListener, KeyListen
 
         if (countOfLeftBracket>countOfRightBracket) {
             if (lastCommand.equals(".")||CalculatorUtil.isNumber(lastCommand)||lastCommand.equals("π")
-            ||CalculatorUtil.isDoubleOperation(lastCommand)||lastCommand.equals("(")) {
+            ||lastCommand.equals("e")||CalculatorUtil.isDoubleOperation(lastCommand)||lastCommand.equals("(")) {
                 processText.setText(processText.getText()+number);
             } else if (lastCommand.equals("+/-")) {
                 if (lastOperation.equals("=")||lastOperation.equals("(")
@@ -434,7 +461,7 @@ public class CalculatorFrame extends JFrame implements ActionListener, KeyListen
         }
 
         if (CalculatorUtil.isNumber(lastCommand)||lastCommand.equals(".")||lastCommand.equals("π")
-        ||CalculatorUtil.isDoubleOperation(lastCommand)||lastOperation.equals("=")) {
+        ||lastCommand.equals("e")||CalculatorUtil.isDoubleOperation(lastCommand)||lastOperation.equals("=")) {
             processText.setText(processText.getText()+number+"=");
         } else if (CalculatorUtil.isSingleOperation(lastCommand)||lastCommand.equals(")")) {
             processText.setText(processText.getText()+"=");
@@ -474,6 +501,10 @@ public class CalculatorFrame extends JFrame implements ActionListener, KeyListen
                 processText.setText(processText.getText().substring(0,processText.getText().indexOf("cos")));
             } else if (lastCommand.equals("tan")) {
                 processText.setText(processText.getText().substring(0,processText.getText().indexOf("tan")));
+            } else if (lastCommand.equals("log")) {
+                processText.setText(processText.getText().substring(0,processText.getText().indexOf("log")));
+            } else if (lastCommand.equals("ln")) {
+                processText.setText(processText.getText().substring(0,processText.getText().indexOf("ln")));
             }
             if (processText.getText().length()>0) {
                 lastOperation=processText.getText().substring(processText.getText().length()-1);
@@ -544,12 +575,13 @@ public class CalculatorFrame extends JFrame implements ActionListener, KeyListen
 
     private void serveForLeftBracket() {
         if (CalculatorUtil.isNumber(lastCommand)||lastCommand.equals("π")||lastCommand.equals(".")
-        ||lastCommand.equals("+/-")||lastCommand.equals(")")
+        ||lastCommand.equals("e")||lastCommand.equals("+/-")||lastCommand.equals(")")
         ||CalculatorUtil.isSingleOperation(lastCommand)) {
             expr.add(number);
             expr.add("×");
         }
-        if (CalculatorUtil.isNumber(lastCommand)||lastCommand.equals("π")||lastCommand.equals(".")) {
+        if (CalculatorUtil.isNumber(lastCommand)||lastCommand.equals("π")
+        ||lastCommand.equals("e")||lastCommand.equals(".")) {
             processText.setText(processText.getText()+number+"×");
         } else if (lastCommand.equals("+/-")) {
             if (lastOperation.equals(")")||CalculatorUtil.isSingleOperation(lastOperation)) {
@@ -574,7 +606,7 @@ public class CalculatorFrame extends JFrame implements ActionListener, KeyListen
             expr.add(")");
 
             if (CalculatorUtil.isNumber(lastCommand)||lastCommand.equals(".")||lastCommand.equals("π")
-            ||CalculatorUtil.isDoubleOperation(lastCommand)||lastCommand.equals("(")) {
+            ||lastCommand.equals("e")||CalculatorUtil.isDoubleOperation(lastCommand)||lastCommand.equals("(")) {
                 processText.setText(processText.getText()+number+")");
             } else if (lastCommand.equals("+/-")) {
                 if (lastOperation.equals(")")||CalculatorUtil.isSingleOperation(lastOperation)) {
@@ -665,8 +697,8 @@ public class CalculatorFrame extends JFrame implements ActionListener, KeyListen
     private JPanel leftPanel=new JPanel(new BorderLayout());
     private JTextField processText=new JTextField();
     private JTextField resultText=new JTextField("0");
-    private JPanel buttonPanel=new JPanel(new GridLayout(7,4,4,4));
-    private String[] buttonExpr = {"%","CE","C","←","π","sin","cos","tan","√","(",")","÷","7", "8", "9"
+    private JPanel buttonPanel=new JPanel(new GridLayout(8,4,4,4));
+    private String[] buttonExpr = {"%","CE","C","←","π","sin","cos","tan","e","log","ln","^","√","(",")","÷","7", "8", "9"
             ,"×","4","5","6","－","1","2","3","+","+/-","0",".","="};
     private JButton button[]=new JButton[buttonExpr.length];
 
