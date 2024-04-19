@@ -2,7 +2,9 @@ import java.awt.*;
 import java.awt.event.*;
 import javax.swing.*;
 import java.util.List;
+import java.util.Map;
 import java.util.ArrayList;
+import java.util.HashMap;
 
 public class CalculatorFrame extends JFrame implements ActionListener {
     public CalculatorFrame() {
@@ -859,8 +861,8 @@ public class CalculatorFrame extends JFrame implements ActionListener {
             }
             for (JButton btn:button) {
                 if (btn.getText().equals(command)) {
-                    lastColor=btn.getBackground();
                     btn.setBackground(new Color(192,192,192));
+                    usedButton.add(btn.getText());
                 }
             }
             lastCommand=command;
@@ -868,14 +870,22 @@ public class CalculatorFrame extends JFrame implements ActionListener {
 
         @Override
         public void keyReleased(KeyEvent e) {
-            for (JButton btn:button) {
-                if (btn.getText().equals(command)) {
-                    btn.setBackground(lastColor);
+            for (int i=0;i<usedButton.size();++i) {
+                for (int j=0;j<button.length;++j) {
+                    if (usedButton.get(i).equals(button[j].getText())) {
+                        button[j].setBackground(buttonColorMap.get(button[j].getText()));
+                    }
                 }
             }
         }
 
-        private Color lastColor;
+        private Map<String,Color> buttonColorMap=new HashMap<>(){{
+            for (JButton btn:button) {
+                put(btn.getText(), btn.getBackground());
+            }
+        }};
+
+        private List<String> usedButton=new ArrayList<>();
     }
 
     public static void main(String[] args) {
