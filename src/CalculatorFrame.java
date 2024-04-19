@@ -858,7 +858,6 @@ public class CalculatorFrame extends JFrame implements ActionListener {
                 }
             }
             for (JButton btn:button) {
-                System.out.println(btn.getText());
                 if (btn.getText().equals(command)) {
                     lastColor=btn.getBackground();
                     btn.setBackground(new Color(192,192,192));
