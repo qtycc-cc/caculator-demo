@@ -2,7 +2,7 @@ import java.util.*;
 import java.math.*;
 
 public class CalculatorUtil {
-	public static String calDAO(List<String> expr) {
+	public static String forScientificCal(List<String> expr) {
 		operationStack.clear();
 		numberStack.clear();
 		try {
@@ -17,6 +17,16 @@ public class CalculatorUtil {
 			return new String(e.getMessage());
 		}
 		return new BigDecimal(numberStack.peek()).stripTrailingZeros().toPlainString();
+	}
+
+	public static String forAngleTransformation(String angle,AngleMod mod) {
+		if (mod.equals(AngleMod.A_R)) {
+			return new String(String.format("%.7f", Double.valueOf(Math.toRadians(Double.parseDouble(angle)))));
+		} else if (mod.equals(AngleMod.R_A)) {
+			return new String(String.format("%.7f", Double.valueOf(Math.toDegrees(Double.parseDouble(angle)))));
+		} else {
+			return angle;
+		}
 	}
 
     private static void calculate(List<String> list) throws DivisonByZeroException {
@@ -143,6 +153,12 @@ public class CalculatorUtil {
 
 	private static Stack<String> numberStack=new Stack<>();
 	private static Stack<String> operationStack=new Stack<>();
+}
+
+enum AngleMod {
+	A_R //角度转弧度
+	,R_A //弧度转角度
+	,SIMILAR
 }
 
 class DivisonByZeroException extends ArithmeticException {

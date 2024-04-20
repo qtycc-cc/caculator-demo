@@ -2,16 +2,16 @@ import java.awt.*;
 import java.awt.event.*;
 import javax.swing.*;
 import java.util.List;
-import java.util.Map;
 import java.util.ArrayList;
+import java.util.Map;
 import java.util.HashMap;
 
-public class CalculatorFrame extends JFrame implements ActionListener {
-    public CalculatorFrame() {
-        setTitle("计算器");
-        setSize(1200,800);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLocationRelativeTo(null);
+public class ScientificCalculatorPanel extends JPanel implements ActionListener {
+    public ScientificCalculatorPanel() {
+
+        setLayout(new BorderLayout());
+
+        setPreferredSize(new Dimension(1200,800));
 
         leftPanel.setPreferredSize(new Dimension(850,800));
 
@@ -279,8 +279,6 @@ public class CalculatorFrame extends JFrame implements ActionListener {
         add(leftPanel,BorderLayout.CENTER);
         add(rightPanel,BorderLayout.EAST);
 
-        addKeyListener(new ButtonKeyListener());
-
         addMouseListener(new MouseListener() {
 
             @Override
@@ -309,9 +307,7 @@ public class CalculatorFrame extends JFrame implements ActionListener {
             }
         });
 
-        setVisible(true);
-
-        requestFocus();
+        addKeyListener(new ButtonKeyListener());
     }
     
     @Override
@@ -436,7 +432,7 @@ public class CalculatorFrame extends JFrame implements ActionListener {
                     processText.setText(processText.getText()+command+"("+number+")");
                 } 
             }
-            number=CalculatorUtil.calDAO(new ArrayList<String>() {{
+            number=CalculatorUtil.forScientificCal(new ArrayList<String>() {{
                 add(command);
                 add(number);
             }});
@@ -465,7 +461,7 @@ public class CalculatorFrame extends JFrame implements ActionListener {
             if (CalculatorUtil.getPriority(lastOperation)>=CalculatorUtil.getPriority(command)) {
                 int lastIndexOfLeftBracket=expr.lastIndexOf("(");
                 if (lastIndexOfLeftBracket!=-1) {
-                    number=CalculatorUtil.calDAO(new ArrayList<String>(){{
+                    number=CalculatorUtil.forScientificCal(new ArrayList<String>(){{
                         for (int i=lastIndexOfLeftBracket+1;i<expr.size();++i) {
                             add(expr.get(i));
                         }
@@ -473,7 +469,7 @@ public class CalculatorFrame extends JFrame implements ActionListener {
                     expr.subList(lastIndexOfLeftBracket+1, expr.size()).clear();
                     expr.add(number);
                 } else {
-                    number=CalculatorUtil.calDAO(expr);
+                    number=CalculatorUtil.forScientificCal(expr);
                     expr.clear();
                     expr.add(number);
                 }
@@ -488,7 +484,7 @@ public class CalculatorFrame extends JFrame implements ActionListener {
                 expr.add(")");
                 expr.add(0,"(");
                 int indexOfProperLeftBracket=expr.lastIndexOf("(");
-                number=CalculatorUtil.calDAO(new ArrayList<String>(){{
+                number=CalculatorUtil.forScientificCal(new ArrayList<String>(){{
                     for (int i=indexOfProperLeftBracket;i<expr.size();++i) {
                         add(expr.get(i));
                     }
@@ -542,14 +538,14 @@ public class CalculatorFrame extends JFrame implements ActionListener {
             }
         }
 
-        resultText.setText(CalculatorUtil.calDAO(expr));
+        resultText.setText(CalculatorUtil.forScientificCal(expr));
 
         if (logRecord.getText().equals("尚无历史记录")) {
             logRecord.setText("");
         }
         logRecord.append(processText.getText()+'\n'+resultText.getText()+"\n\n");
 
-        number=CalculatorUtil.calDAO(expr);
+        number=CalculatorUtil.forScientificCal(expr);
         expr.clear();
         isFirstNumber=true;
         lastOperation="=";
@@ -675,7 +671,7 @@ public class CalculatorFrame extends JFrame implements ActionListener {
                 processText.setText(processText.getText()+")");
             }
             int indexOfProperLeftBracket=expr.lastIndexOf("(");
-            number=CalculatorUtil.calDAO(new ArrayList<String>(){{
+            number=CalculatorUtil.forScientificCal(new ArrayList<String>(){{
                 for (int i=indexOfProperLeftBracket;i<expr.size();++i) {
                     add(expr.get(i));
                 }
@@ -865,6 +861,7 @@ public class CalculatorFrame extends JFrame implements ActionListener {
                     }
                 }
             }
+            usedButton.clear();
         }
 
         private Map<String,Color> buttonColorMap=new HashMap<>(){{
@@ -875,20 +872,7 @@ public class CalculatorFrame extends JFrame implements ActionListener {
 
         private List<String> usedButton=new ArrayList<>();
     }
-
-    public static void main(String[] args) {
-        EventQueue.invokeLater(new Runnable() {
-            @Override
-            public void run() {
-                try {
-                    new CalculatorFrame();
-                } catch(Exception e) {
-                    e.printStackTrace();
-                }
-            }
-        });
-    }
-
+    
     private JPanel leftPanel=new JPanel(new BorderLayout());
     private JTextField processText=new JTextField();
     private JTextField resultText=new JTextField("0");
