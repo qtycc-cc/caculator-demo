@@ -562,19 +562,7 @@ public class CalculatorFrame extends JFrame implements ActionListener {
             isInException=false;
         }
         if (CalculatorUtil.isSingleOperation(lastCommand)) {
-            if (lastCommand.equals("√")) {
-                processText.setText(processText.getText().substring(0,processText.getText().indexOf("√")));
-            } else if (lastCommand.equals("sin")) {
-                processText.setText(processText.getText().substring(0,processText.getText().indexOf("sin")));
-            } else if (lastCommand.equals("cos")) {
-                processText.setText(processText.getText().substring(0,processText.getText().indexOf("cos")));
-            } else if (lastCommand.equals("tan")) {
-                processText.setText(processText.getText().substring(0,processText.getText().indexOf("tan")));
-            } else if (lastCommand.equals("log")) {
-                processText.setText(processText.getText().substring(0,processText.getText().indexOf("log")));
-            } else if (lastCommand.equals("ln")) {
-                processText.setText(processText.getText().substring(0,processText.getText().indexOf("ln")));
-            }
+            processText.setText(processText.getText().substring(0,processText.getText().indexOf(lastCommand)));
             if (processText.getText().length()>0) {
                 lastOperation=processText.getText().substring(processText.getText().length()-1);
             } else {
