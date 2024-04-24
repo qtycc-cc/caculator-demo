@@ -279,7 +279,7 @@ public class AngleTransformationPanel extends JPanel implements ActionListener {
 			button[i]=new JButton(buttonExpr[i]);
 			button[i].setPreferredSize(new Dimension(95,50));
 			button[i].setBackground(Color.white);
-            button[i].setFont(new Font(Font.SERIF, Font.PLAIN, 40));
+            button[i].setFont(new Font(Font.SERIF, Font.PLAIN, 50));
 			button[i].setBorderPainted(false);
 			button[i].addActionListener(this);
 			button[i].addMouseListener(new ButtonMouseListener());

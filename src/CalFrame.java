@@ -27,6 +27,18 @@ public class CalFrame extends JFrame implements ActionListener {
 
         setContentPane(new ScientificCalculatorPanel());
 
+        try {
+            UIManager.setLookAndFeel("com.sun.java.swing.plaf.windows.WindowsClassicLookAndFeel");
+        } catch (ClassNotFoundException e) {
+            e.printStackTrace();
+        } catch (InstantiationException e) {
+            e.printStackTrace();
+        } catch (IllegalAccessException e) {
+            e.printStackTrace();
+        } catch (UnsupportedLookAndFeelException e) {
+            e.printStackTrace();
+        }
+
         scientificItem.addActionListener(this);
         angleItem.addActionListener(this);
         aboutItem.addActionListener(this);
@@ -44,7 +56,7 @@ public class CalFrame extends JFrame implements ActionListener {
         } else if (source.equals(angleItem)) {
             showSpecifiedPanel(new AngleTransformationPanel());
         } else if (source.equals(aboutItem)) {
-            showSpecifiedPanel(new AboutPanel());
+            About.getAbout();
         }
     
     }

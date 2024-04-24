@@ -410,7 +410,7 @@ public class ScientificCalculatorPanel extends JPanel implements ActionListener 
                 }
             } else if (CalculatorUtil.isDoubleOperation(lastCommand)||CalculatorUtil.isNumber(lastCommand)
             ||lastCommand.equals(".")||lastCommand.equals("π")
-            ||lastCommand.equals("e")||lastOperation.equals("=")) {
+            ||lastCommand.equals("e")||lastOperation.equals("=")||lastCommand.equals("(")) {
                 processText.setText(processText.getText()+command+"("+number+")");
             } else if (lastCommand.equals("+/-")) {
                 if (lastOperation.equals(")")||CalculatorUtil.isSingleOperation(lastOperation)) {
