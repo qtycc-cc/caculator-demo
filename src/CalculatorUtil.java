@@ -7,14 +7,8 @@ public class CalculatorUtil {
 		numberStack.clear();
 		try {
 			calculate(expr);
-		} catch(DivisonByZeroException e) {
-			return new String(e.getMessage());
-		} catch(SqrtByUnderZeroException e) {
-			return new String(e.getMessage());
-		} catch(TanByRightAngleException e) {
-			return new String(e.getMessage());
-		} catch(LogByUnderOrEqualZeroException e) {
-			return new String(e.getMessage());
+		} catch(ArithmeticException e) {
+			return e.getMessage();
 		}
 		return new BigDecimal(numberStack.peek()).stripTrailingZeros().toPlainString();
 	}

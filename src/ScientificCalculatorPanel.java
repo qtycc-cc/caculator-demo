@@ -313,34 +313,56 @@ public class ScientificCalculatorPanel extends JPanel implements ActionListener 
     @Override
     public void actionPerformed(ActionEvent e) {
         command=e.getActionCommand();
-        if (lastOperation.equals("=")) {
+        
+        if (lastCommand.equals("=")) {
             processText.setText("");
-        }
-        if (number.equals("除数不能为零")||number.equals("无效输入")) {
-            handleException();
         }
         if (command.equals("C")) {
             serveForC();
         } else if (command.equals("CE")) {
             serveForCE();
         } else if (command.equals("π")) {
+            if (isInException) {
+                processText.setText("");
+                isInException=false;
+                for (int i=0;i<buttonExpr.length;++i) {
+                    if (!CalculatorUtil.isNumber(buttonExpr[i])&&!buttonExpr[i].equals(".")&&!buttonExpr[i].equals("+/-")) {
+                        button[i].setBackground(new Color(232, 232, 232));
+                    } else {
+                        button[i].setBackground(Color.white);
+                    }
+                    if (buttonExpr[i].equals("=")) {
+                        button[i].setBackground(new Color(126, 192, 238));
+                    }
+                }
+            }
             number=String.valueOf(Math.PI);
             resultText.setText(number);
             isFirstNumber=true;
         } else if (command.equals("e")) {
+            if (isInException) {
+                processText.setText("");
+                isInException=false;
+                for (int i=0;i<buttonExpr.length;++i) {
+                    if (!CalculatorUtil.isNumber(buttonExpr[i])&&!buttonExpr[i].equals(".")&&!buttonExpr[i].equals("+/-")) {
+                        button[i].setBackground(new Color(232, 232, 232));
+                    } else {
+                        button[i].setBackground(Color.white);
+                    }
+                    if (buttonExpr[i].equals("=")) {
+                        button[i].setBackground(new Color(126, 192, 238));
+                    }
+                }
+            }
             number=String.valueOf(Math.E);
             resultText.setText(number);
             isFirstNumber=true;
         } else if (CalculatorUtil.isNumber(command)||command.equals(".")) {
             serveForNumber(command);
         } else if (command.equals("=")) {
-            if (!isInException) {
-                serveForEqualSignal();
-            }
+            serveForEqualSignal();
         } else if (command.equals("←")) {
-            if (!isInException) {
-                serveForBackSpace();
-            }
+            serveForBackSpace();
         } else if (CalculatorUtil.isDoubleOperation(command)) {
             if (!isInException) {
                 serveForDoubleOperation(command);
@@ -364,6 +386,10 @@ public class ScientificCalculatorPanel extends JPanel implements ActionListener 
     }
 
     private void serveForSinglrOperation(String command) {
+        if (number.equals("除数不能为零")||number.equals("无效输入")) {
+            handleException();
+            return;
+        }
         if (command.equals("+/-")) {
             if (!number.equals("0")&&!number.equals("0.")) {
                 if (number.contains("-")) {
@@ -399,6 +425,7 @@ public class ScientificCalculatorPanel extends JPanel implements ActionListener 
                     }
                 }
             }
+            resultText.setText(number);
         } else {
             if (lastCommand.equals(")")||CalculatorUtil.isSingleOperation(lastCommand)) {
                 if (lastCommand.equals(")")) {
@@ -432,17 +459,25 @@ public class ScientificCalculatorPanel extends JPanel implements ActionListener 
                     processText.setText(processText.getText()+command+"("+number+")");
                 } 
             }
+            resultText.setText(number);
             number=CalculatorUtil.forScientificCal(new ArrayList<String>() {{
                 add(command);
                 add(number);
             }});
+            if (number.equals("除数不能为零")||number.equals("无效输入")) {
+                handleException();
+                return;
+            }
             isFirstNumber=true;
             lastOperation=command;
         }
-        resultText.setText(number);
     }
 
     private void serveForDoubleOperation(String command) {
+        if (number.equals("除数不能为零")||number.equals("无效输入")) {
+            handleException();
+            return;
+        }
         if (!CalculatorUtil.isDoubleOperation(lastCommand)) {
             expr.add(number);
             if (CalculatorUtil.isNumber(lastCommand)||lastCommand.equals(".")||lastCommand.equals("π")
@@ -466,14 +501,23 @@ public class ScientificCalculatorPanel extends JPanel implements ActionListener 
                             add(expr.get(i));
                         }
                     }});
+                    resultText.setText(number);
+                    if (number.equals("除数不能为零")||number.equals("无效输入")) {
+                        handleException();
+                        return;
+                    }
                     expr.subList(lastIndexOfLeftBracket+1, expr.size()).clear();
                     expr.add(number);
                 } else {
                     number=CalculatorUtil.forScientificCal(expr);
+                    resultText.setText(number);
+                    if (number.equals("除数不能为零")||number.equals("无效输入")) {
+                        handleException();
+                        return;
+                    }
                     expr.clear();
                     expr.add(number);
                 }
-                resultText.setText(number);
             }
             expr.add(command);
         } else {
@@ -490,6 +534,10 @@ public class ScientificCalculatorPanel extends JPanel implements ActionListener 
                     }
                 }});
                 resultText.setText(number);
+                if (number.equals("除数不能为零")||number.equals("无效输入")) {
+                    handleException();
+                    return;
+                }
                 expr.subList(indexOfProperLeftBracket, expr.size()).clear();
                 expr.add(number);
                 resultText.setText(number);
@@ -504,6 +552,23 @@ public class ScientificCalculatorPanel extends JPanel implements ActionListener 
     }
 
     private void serveForEqualSignal() {
+        if (isInException) {
+            isInException=false;
+            number="0";
+            processText.setText("");
+            resultText.setText(number);
+            for (int i=0;i<buttonExpr.length;++i) {
+                if (!CalculatorUtil.isNumber(buttonExpr[i])&&!buttonExpr[i].equals(".")&&!buttonExpr[i].equals("+/-")) {
+                    button[i].setBackground(new Color(232, 232, 232));
+                } else {
+                    button[i].setBackground(Color.white);
+                }
+                if (buttonExpr[i].equals("=")) {
+                    button[i].setBackground(new Color(126, 192, 238));
+                }
+            }
+            return;
+        }
         expr.add(number);
 
         if (countOfLeftBracket>countOfRightBracket) {
@@ -540,12 +605,17 @@ public class ScientificCalculatorPanel extends JPanel implements ActionListener 
 
         resultText.setText(CalculatorUtil.forScientificCal(expr));
 
+        number=CalculatorUtil.forScientificCal(expr);
+        if (number.equals("除数不能为零")||number.equals("无效输入")) {
+            handleException();
+            return;
+        }
+
         if (logRecord.getText().equals("尚无历史记录")) {
             logRecord.setText("");
         }
         logRecord.append(processText.getText()+'\n'+resultText.getText()+"\n\n");
 
-        number=CalculatorUtil.forScientificCal(expr);
         expr.clear();
         isFirstNumber=true;
         lastOperation="=";
@@ -555,7 +625,18 @@ public class ScientificCalculatorPanel extends JPanel implements ActionListener 
 
     private void serveForNumber(String command) {
         if (isInException) {
+            processText.setText("");
             isInException=false;
+            for (int i=0;i<buttonExpr.length;++i) {
+                if (!CalculatorUtil.isNumber(buttonExpr[i])&&!buttonExpr[i].equals(".")&&!buttonExpr[i].equals("+/-")) {
+                    button[i].setBackground(new Color(232, 232, 232));
+                } else {
+                    button[i].setBackground(Color.white);
+                }
+                if (buttonExpr[i].equals("=")) {
+                    button[i].setBackground(new Color(126, 192, 238));
+                }
+            }
         }
         if (CalculatorUtil.isSingleOperation(lastCommand)) {
             processText.setText(processText.getText().substring(0,processText.getText().indexOf(lastCommand)));
@@ -597,6 +678,16 @@ public class ScientificCalculatorPanel extends JPanel implements ActionListener 
     private void serveForC() {
         if (isInException) {
             isInException=false;
+            for (int i=0;i<buttonExpr.length;++i) {
+                if (!CalculatorUtil.isNumber(buttonExpr[i])&&!buttonExpr[i].equals(".")&&!buttonExpr[i].equals("+/-")) {
+                    button[i].setBackground(new Color(232, 232, 232));
+                } else {
+                    button[i].setBackground(Color.white);
+                }
+                if (buttonExpr[i].equals("=")) {
+                    button[i].setBackground(new Color(126, 192, 238));
+                }
+            }
         }
         processText.setText("");
         resultText.setText("0");
@@ -609,7 +700,18 @@ public class ScientificCalculatorPanel extends JPanel implements ActionListener 
 
     private void serveForCE() {
         if (isInException) {
+            processText.setText("");
             isInException=false;
+            for (int i=0;i<buttonExpr.length;++i) {
+                if (!CalculatorUtil.isNumber(buttonExpr[i])&&!buttonExpr[i].equals(".")&&!buttonExpr[i].equals("+/-")) {
+                    button[i].setBackground(new Color(232, 232, 232));
+                } else {
+                    button[i].setBackground(Color.white);
+                }
+                if (buttonExpr[i].equals("=")) {
+                    button[i].setBackground(new Color(126, 192, 238));
+                }
+            }
         }
         number="0";
         resultText.setText(number);
@@ -617,6 +719,23 @@ public class ScientificCalculatorPanel extends JPanel implements ActionListener 
     }
 
     private void serveForBackSpace() {
+        if (isInException) {
+            isInException=false;
+            number="0";
+            processText.setText("");
+            resultText.setText("0");
+            for (int i=0;i<buttonExpr.length;++i) {
+                if (!CalculatorUtil.isNumber(buttonExpr[i])&&!buttonExpr[i].equals(".")&&!buttonExpr[i].equals("+/-")) {
+                    button[i].setBackground(new Color(232, 232, 232));
+                } else {
+                    button[i].setBackground(Color.white);
+                }
+                if (buttonExpr[i].equals("=")) {
+                    button[i].setBackground(new Color(126, 192, 238));
+                }
+            }
+            return;
+        }
         if (number.length()>1) {
             number=number.substring(0, number.length()-1); 
         } else {
@@ -627,6 +746,10 @@ public class ScientificCalculatorPanel extends JPanel implements ActionListener 
     }
 
     private void serveForLeftBracket() {
+        if (number.equals("除数不能为零")||number.equals("无效输入")) {
+            handleException();
+            return;
+        }
         if (CalculatorUtil.isNumber(lastCommand)||lastCommand.equals("π")||lastCommand.equals(".")
         ||lastCommand.equals("e")||lastCommand.equals("+/-")||lastCommand.equals(")")
         ||CalculatorUtil.isSingleOperation(lastCommand)) {
@@ -654,6 +777,10 @@ public class ScientificCalculatorPanel extends JPanel implements ActionListener 
     }
     
     private void serveForRightBracket() {
+        if (number.equals("除数不能为零")||number.equals("无效输入")) {
+            handleException();
+            return;
+        }
         if (countOfLeftBracket>countOfRightBracket) {
             expr.add(number);
             expr.add(")");
@@ -677,6 +804,10 @@ public class ScientificCalculatorPanel extends JPanel implements ActionListener 
                 }
             }});
             resultText.setText(number);
+            if (number.equals("除数不能为零")||number.equals("无效输入")) {
+                handleException();
+                return;
+            }
             expr.subList(indexOfProperLeftBracket, expr.size()).clear();
             
             ++countOfRightBracket;
@@ -687,12 +818,18 @@ public class ScientificCalculatorPanel extends JPanel implements ActionListener 
 
     private void handleException() {
         isInException=true;
-        number="0";
         expr.clear();
         isFirstNumber=true;
         lastCommand="=";
         lastOperation="=";
         countOfLeftBracket=countOfRightBracket=0;
+
+        for (int i=0;i<buttonExpr.length;++i) {
+            if (CalculatorUtil.isDoubleOperation(buttonExpr[i])||CalculatorUtil.isSingleOperation(buttonExpr[i])||buttonExpr[i].equals("+/-")
+            ||buttonExpr[i].equals("(")||buttonExpr[i].equals(")")) {
+                button[i].setBackground(new Color(192,192,192));
+            }
+        }
     }
 
     private boolean check() {
@@ -755,6 +892,10 @@ public class ScientificCalculatorPanel extends JPanel implements ActionListener 
         public void mouseEntered(MouseEvent e) {
             for (JButton btn:button) {
                 if (btn.equals(e.getSource())) {
+                    if (isInException&&(CalculatorUtil.isDoubleOperation(btn.getText())||CalculatorUtil.isSingleOperation(btn.getText())||btn.getText().equals("+/-")
+                    ||btn.getText().equals("(")||btn.getText().equals(")"))) {
+                        break;
+                    }
                     lastColor=btn.getBackground();
                     btn.setBackground(new Color(192,192,192));
                 }
@@ -766,6 +907,10 @@ public class ScientificCalculatorPanel extends JPanel implements ActionListener 
         public void mouseExited(MouseEvent e) {
             for (JButton btn:button) {
                 if (btn.equals(e.getSource())) {
+                    if (isInException&&(CalculatorUtil.isDoubleOperation(btn.getText())||CalculatorUtil.isSingleOperation(btn.getText())||btn.getText().equals("+/-")
+                    ||btn.getText().equals("(")||btn.getText().equals(")"))) {
+                        break;
+                    }
                     btn.setBackground(lastColor);
                 }
             }
@@ -845,6 +990,10 @@ public class ScientificCalculatorPanel extends JPanel implements ActionListener 
             }
             for (JButton btn:button) {
                 if (btn.getText().equals(command)) {
+                    if (isInException&&(CalculatorUtil.isDoubleOperation(btn.getText())||CalculatorUtil.isSingleOperation(btn.getText())||btn.getText().equals("+/-")
+                    ||btn.getText().equals("(")||btn.getText().equals(")"))) {
+                        break;
+                    }
                     btn.setBackground(new Color(192,192,192));
                     usedButton.add(btn.getText());
                 }
