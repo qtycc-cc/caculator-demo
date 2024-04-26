@@ -765,8 +765,14 @@ public class ScientificCalculatorPanel extends JPanel implements ActionListener 
             } else if (lastOperation.equals("=")||lastOperation.equals("(")||CalculatorUtil.isDoubleOperation(lastOperation)) {
                 processText.setText(processText.getText()+number+"×");
             }
-        } else if (CalculatorUtil.isSingleOperation(lastCommand)||lastCommand.equals(")")) {
+        } else if (CalculatorUtil.isSingleOperation(lastCommand)) {
             processText.setText(processText.getText()+"×");
+        } else if (lastCommand.equals(")")) {
+            if (processText.getText().contains(")"))  {
+                processText.setText(processText.getText()+"×");
+            } else {
+                processText.setText(processText.getText()+number+"×");
+            }
         }
         processText.setText(processText.getText()+"(");
         expr.add("(");
