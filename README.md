@@ -1,5 +1,11 @@
 # Java 仿Windows计算器
 
+## 软件展示
+
+![复杂运算](./images/复杂运算.png)
+![角度转换](./images/角度转换.png)
+![错误处理](./images/错误处理.gif)
+
 ## 软件特点
 
 仿Windows计算器意味着您可以像使用Windows计算器一样使用本软件。
